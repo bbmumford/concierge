@@ -1,7 +1,7 @@
 // Package concierge is the scope-agnostic help-desk / support system (extracted from the HSTLES
 // support domain). It owns tickets, their message threads, an audit event log, attachments, and a
 // knowledge base — over an injected store, with pluggable delivery/thread channels and an opaque
-// partition-scope the system never interprets. The primary axis (was a baked tenant) is an opaque Partition;
+// partition-scope the system never interprets. The primary axis is an opaque Partition;
 // org/app are opaque secondary fields; the Discord-specific thread linkage is generalised to
 // channel-agnostic ExternalRefs so any channel adapter (Discord, email, Slack) can link a ticket to
 // its external thread and look the ticket up by it. Times are time.Time; nil *time.Time means "not
@@ -13,19 +13,19 @@ import "time"
 // Ticket is a support request. Partition is the opaque partition-scope (the store partitions on it, never
 // interprets it); GroupID/AppID are opaque secondary grouping fields a consumer may filter by.
 type Ticket struct {
-	ID       string
-	Number   string
-	Partition    string // opaque partition-scope (was tenant)
-	UserID   string
-	Email    string
-	Subject  string
-	Category string
-	Priority string
-	Status   string
-	FormData map[string]any
+	ID        string
+	Number    string
+	Partition string // opaque partition-scope
+	UserID    string
+	Email     string
+	Subject   string
+	Category  string
+	Priority  string
+	Status    string
+	FormData  map[string]any
 
 	GroupID string // opaque secondary field
-	AppID          string // opaque secondary field
+	AppID   string // opaque secondary field
 
 	// ExternalRefs links the ticket to external channel threads, keyed by an opaque ref name a channel
 	// adapter chooses (e.g. "discord.channel", "discord.message", "slack.thread"). Generalises the
@@ -44,8 +44,8 @@ type Ticket struct {
 	ClosedAt        *time.Time
 }
 
-// TicketMessage is one message in a ticket conversation. AuthorType distinguishes user/agent/system;
-// IsInternal marks an agent-only note.
+// TicketMessage is one message in a ticket conversation. AuthorType names who wrote it: user, agent,
+// assistant, system or operator; IsInternal marks an agent-only note.
 type TicketMessage struct {
 	ID          string
 	TicketID    string
@@ -96,7 +96,7 @@ type Attachment struct {
 // KBCategory is a knowledge-base category (a tree via ParentID). Partition is the opaque partition-scope.
 type KBCategory struct {
 	ID           string
-	Partition        string
+	Partition    string
 	Name         string
 	Slug         string
 	Description  string
@@ -110,7 +110,7 @@ type KBCategory struct {
 // KBArticle is a knowledge-base article.
 type KBArticle struct {
 	ID           string
-	Partition        string
+	Partition    string
 	Title        string
 	Slug         string
 	Content      string
